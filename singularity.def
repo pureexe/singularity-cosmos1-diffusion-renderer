@@ -1,0 +1,49 @@
+Bootstrap: docker
+From: pytorch/pytorch:2.6.0-cuda12.4-cudnn9-devel
+Stage: build
+
+%files
+    requirements.txt requirements.txt
+    requirements_pure.txt requirements_pure.txt
+
+%post
+    # update first 
+    apt update
+
+    # Build tools
+    apt install -y cmake ninja-build git
+    # GCC / G++
+    apt install -y gcc-12 g++-12
+
+    # Add cuDNN headers
+    apt install -y libcudnn9-dev-cuda-12
+
+    
+    # Install the dependencies.
+    pip install -r requirements.txt
+    # Patch Transformer engine linking issues in conda environments.
+    # ln -sf $CONDA_PREFIX/lib/python3.10/site-packages/nvidia/*/include/* $CONDA_PREFIX/include/
+    # ln -sf $CONDA_PREFIX/lib/python3.10/site-packages/nvidia/*/include/* $CONDA_PREFIX/include/python3.10
+    # Install Transformer engine.
+    pip install transformer-engine[pytorch]==1.12.0
+
+
+    # Patch dependency for nvdiffrast 
+    # ln -sf $CONDA_PREFIX/lib/python3.10/site-packages/triton/backends/nvidia/include/crt $CONDA_PREFIX/include/
+    pip install git+https://github.com/NVlabs/nvdiffrast.git
+
+    # install pure requirement library (doesn't need in original cosmos1-diffusion-renderer)
+    # update from ubuntu first
+    apt update
+    # install openexr-related (doesn't require in original singularity)
+    apt install -y libopenexr-dev
+    pip install -r requirements_pure.txt
+
+    NOW=`date`
+    echo "export NOW=\"${NOW}\"" >> $SINGULARITY_ENVIRONMENT
+
+%labels
+    Version v0.0.1
+
+%help
+    Container for cosmos1-diffusion-renderer
