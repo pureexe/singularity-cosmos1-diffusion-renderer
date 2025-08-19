@@ -6,6 +6,14 @@ Stage: build
     requirements.txt requirements.txt
     requirements_pure.txt requirements_pure.txt
 
+%environment
+    export PYTHONDONTWRITEBYTECODE=1
+    export PYTHONUNBUFFERED=1
+    export LD_LIBRARY_PATH=/usr/lib64:$LD_LIBRARY_PATH
+    export NVIDIA_VISIBLE_DEVICES=all
+    export NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics
+    export PYOPENGL_PLATFORM=egl
+
 %post
     # update first 
     apt update
@@ -18,18 +26,23 @@ Stage: build
     # Add cuDNN headers
     apt install -y libcudnn9-dev-cuda-12
 
+    # OpenCV dependencies
+    apt install -y libglib2.0-dev libgtk2.0-dev libsm6 libxext6 libxrender-dev
     
     # Install the dependencies.
     pip install -r requirements.txt
-    # Patch Transformer engine linking issues in conda environments.
-    # ln -sf $CONDA_PREFIX/lib/python3.10/site-packages/nvidia/*/include/* $CONDA_PREFIX/include/
-    # ln -sf $CONDA_PREFIX/lib/python3.10/site-packages/nvidia/*/include/* $CONDA_PREFIX/include/python3.10
+
     # Install Transformer engine.
     pip install transformer-engine[pytorch]==1.12.0
+    
+    # install nvdiffrast prerequirement
+    # environment defined match nvdiffrast 
+    # @see https://raw.githubusercontent.com/NVlabs/nvdiffrast/refs/heads/main/docker/Dockerfile
 
+    apt install -y pkg-config libglvnd0 libgl1 libglx0 libegl1 libgles2 libglvnd-dev libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev
 
-    # Patch dependency for nvdiffrast 
-    # ln -sf $CONDA_PREFIX/lib/python3.10/site-packages/triton/backends/nvidia/include/crt $CONDA_PREFIX/include/
+    # install nvdiffrast 
+    pip install ninja
     pip install git+https://github.com/NVlabs/nvdiffrast.git
 
     # install pure requirement library (doesn't need in original cosmos1-diffusion-renderer)

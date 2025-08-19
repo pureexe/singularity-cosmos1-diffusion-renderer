@@ -1,2 +1,4 @@
 skylibs==0.7.4
+fsspec[http]==2023.9.2
+aiohttp>=3.8,<4.0
 lightning==2.5.3
