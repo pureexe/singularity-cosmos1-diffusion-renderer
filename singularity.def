@@ -33,7 +33,7 @@ Stage: build
     pip install -r requirements.txt
 
     # Install Transformer engine.
-    pip install transformer-engine[pytorch]==1.12.0
+    pip install transformer-engine[pytorch] #transformer_engine_cu12-2.6.0.post1-py3-none-manylinux_2_28_x86_64.whl
     
     # install nvdiffrast prerequirement
     # environment defined match nvdiffrast 
@@ -44,6 +44,9 @@ Stage: build
     # install nvdiffrast 
     pip install ninja
     pip install git+https://github.com/NVlabs/nvdiffrast.git
+
+    # install apex for bfloat16
+    git clone https://github.com/NVIDIA/apex
 
     # install pure requirement library (doesn't need in original cosmos1-diffusion-renderer)
     # update from ubuntu first
